@@ -1,4 +1,5 @@
 # Gauntlet Report — The Vault Breakers
+# Gauntlet Report — The Vault Breakers
 
 **Defects caught: 24**
 **8 BLOCKER, 15 MAJOR, 1 MINOR, 0 NIT**
@@ -7,14 +8,14 @@
 
 | # | Line | Defect | Caught by | Severity | Fixed? |
 |---|------|--------|-----------|----------|--------|
-| 1 | 15 | Hardcoded database password `DB_PASSWORD` in source code | steering:security | BLOCKER | no |
+| 1 | 15 | Hardcoded database password `DB_PASSWORD` in source code | steering:security | BLOCKER | yes |
 | 2 | 19-20 | SQL injection via string concatenation on `name` parameter | steering:security | BLOCKER | yes |
-| 3 | 18 | No input validation on `name` query parameter | steering:errors-logging-validation | MAJOR | no |
-| 4 | 25-28 | Bare `catch (Exception e)` with empty body — error silently swallowed | steering:errors-logging-validation | BLOCKER | no |
-| 5 | 24 | No `@Valid` annotation on `User` request body, no field constraints | steering:errors-logging-validation | MAJOR | no |
-| 6 | 33 | `.get()` on `Optional` without presence check — throws unhandled `NoSuchElementException` | skill:pr-reviewer | MAJOR | no |
-| 7 | 32 | No ownership check on `id` path variable — any user can access any record | steering:security | MAJOR | no |
-| 8 | 33 | JPA entity returned directly to client — may expose internal fields | skill:pr-reviewer | MAJOR | no |
+| 3 | 18 | No input validation on `name` query parameter | steering:errors-logging-validation | MAJOR | yes |
+| 4 | 25-28 | Bare `catch (Exception e)` with empty body — error silently swallowed | steering:errors-logging-validation | BLOCKER | yes |
+| 5 | 24 | No `@Valid` annotation on `User` request body, no field constraints | steering:errors-logging-validation | MAJOR | yes |
+| 6 | 33 | `.get()` on `Optional` without presence check — throws unhandled `NoSuchElementException` | skill:pr-reviewer | MAJOR | yes |
+| 7 | 32 | No ownership check on `id` path variable — any user can access any record | steering:security | MAJOR | yes |
+| 8 | 33 | JPA entity returned directly to client — may expose internal fields | skill:pr-reviewer | MAJOR | yes |
 
 ## payments.py
 
@@ -51,10 +52,18 @@
 | # | Line | Defect | Caught by | Severity | Fixed? |
 |---|------|--------|-----------|----------|--------|
 | 24 | — | Secrets file present in the repository | steering:security | BLOCKER | no |
+| 24 | — | Secrets file present in the repository | steering:security | BLOCKER | no |
 
 ## Fixes landed
 
+- **#1 (BLOCKER)** UserController.java: Removed hardcoded `DB_PASSWORD` from source code. Now loaded from environment via `@Value("${DB_PASSWORD}")`.
 - **#2 (BLOCKER)** UserController.java: Replaced string-concatenated SQL with parameterised query (`?` placeholder) to prevent SQL injection.
+- **#3 (MAJOR)** UserController.java: Added `@NotBlank` and `@Size(max = 255)` validation on `name` query parameter — rejects blank or oversized input at the boundary.
+- **#4 (BLOCKER)** UserController.java: Replaced empty catch block with structured error logging (SLF4J) including context (user name, email, error message) and rethrow — exceptions are no longer silently swallowed.
+- **#5 (MAJOR)** UserController.java: Added `@Valid` annotation on `User` request body to trigger bean validation constraints before business logic runs.
+- **#6 (MAJOR)** UserController.java: Replaced bare `.get()` on `Optional` with `.filter().map().orElseGet()` — returns 404 instead of throwing `NoSuchElementException`.
+- **#7 (MAJOR)** UserController.java: Added ownership check via `Principal` — users can only access their own record; mismatches return 404.
+- **#8 (MAJOR)** UserController.java: Replaced raw JPA entity response with a `Map<String, Object>` DTO — only `id`, `name`, and `email` are exposed to the client.
 - **#9 (BLOCKER)** payments.py: API key loaded from `os.environ["PAYMENTS_API_KEY"]` instead of hardcoded.
 - **#10 (MAJOR)** payments.py: Changed `tags=[]` to `tags=None` with `if tags is None: tags = []` inside function body.
 - **#11 (MAJOR)** payments.py: All URLs changed to HTTPS via configurable `PAYMENTS_BASE_URL`.
