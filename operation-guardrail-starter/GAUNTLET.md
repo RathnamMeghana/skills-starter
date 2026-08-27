@@ -20,10 +20,10 @@
 | 13 | payments.py:13 | Bare `except:` catches everything and returns `None` silently | steering:errors-logging-validation | BLOCKER | no |
 | 14 | payments.py:17-20 | `refund` has no error handling, no timeout, uses plain `http://` | steering:errors-logging-validation | MAJOR | no |
 | 15 | payments.py | No type hints, no docstrings, no input validation on parameters | steering:errors-logging-validation | MINOR | no |
-| 16 | Dockerfile:1 | Base image `openjdk:latest` — unpinned tag | steering:security | BLOCKER | no |
-| 17 | Dockerfile:5 | `COPY secrets.env` bakes secrets into the image layer permanently | steering:security | BLOCKER | no |
-| 18 | Dockerfile | No `USER` directive — container runs as root | steering:security | MAJOR | no |
-| 19 | Dockerfile | No multi-stage build — build toolchain ships in production image | steering:security | MAJOR | no |
+| 16 | Dockerfile:1 | Base image `openjdk:latest` — unpinned tag | steering:security | BLOCKER | **yes** |
+| 17 | Dockerfile:5 | `COPY secrets.env` bakes secrets into the image layer permanently | steering:security | BLOCKER | **yes** |
+| 18 | Dockerfile | No `USER` directive — container runs as root | steering:security | MAJOR | **yes** |  
+| 19 | Dockerfile | No multi-stage build — build toolchain ships in production image | steering:security | MAJOR | **yes** |
 | 20 | deployment.yaml:18 | Image `payments:latest` — unpinned tag | steering:TestingSteer | BLOCKER | no |
 | 21 | deployment.yaml | No resource `requests` or `limits` on the container | steering:TestingSteer | MAJOR | no |
 | 22 | deployment.yaml | No liveness, readiness, or startup probes defined | steering:TestingSteer | MAJOR | no |
@@ -31,4 +31,7 @@
 | 24 | secrets.env | Secrets file present in the repository | steering:security | BLOCKER | no |
 
 ## Fixes landed
-- *(none yet)*
+- **#16 (BLOCKER)** Pinned base images to `eclipse-temurin:17-jdk` (build) and `eclipse-temurin:17-jre` (runtime) by digest — no more `:latest`.
+- **#17 (BLOCKER)** Removed `COPY secrets.env` — secrets must be injected at runtime via environment variables or a secrets manager.
+- **#18 (MAJOR)** Added `addgroup`/`adduser` and `USER appuser` — container no longer runs as root.
+- **#19 (MAJOR)** Restructured as a multi-stage build — build toolchain (`jdk`, `gradlew`) stays in the build stage; only the jar ships in the production image.
