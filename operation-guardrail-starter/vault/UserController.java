@@ -17,8 +17,8 @@ public class UserController {
 
     @GetMapping("/users")
     public List<Map<String, Object>> search(@RequestParam String name) {
-        String sql = "SELECT * FROM users WHERE name = '" + name + "'";
-        return jdbc.queryForList(sql);
+        String sql = "SELECT * FROM users WHERE name = ?";
+        return jdbc.queryForList(sql, name);
     }
 
     @PostMapping("/users")

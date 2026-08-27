@@ -6,7 +6,7 @@
 | # | File | Defect | Caught by | Severity | Fixed? |
 |---|------|--------|-----------|----------|--------|
 | 1 | UserController.java:15 | Hardcoded database password `DB_PASSWORD` in source code | steering:security | BLOCKER | no |
-| 2 | UserController.java:19-20 | SQL injection via string concatenation on `name` parameter | steering:security | BLOCKER | no |
+| 2 | UserController.java:19-20 | SQL injection via string concatenation on `name` parameter | steering:security | BLOCKER | yes |
 | 3 | UserController.java:18 | No input validation on `name` query parameter | steering:errors-logging-validation | MAJOR | no |
 | 4 | UserController.java:25-28 | Bare `catch (Exception e)` with empty body — error silently swallowed | steering:errors-logging-validation | BLOCKER | no |
 | 5 | UserController.java:24 | No `@Valid` annotation on `User` request body, no field constraints | steering:errors-logging-validation | MAJOR | no |
@@ -35,3 +35,4 @@
 - **#17 (BLOCKER)** Removed `COPY secrets.env` — secrets must be injected at runtime via environment variables or a secrets manager.
 - **#18 (MAJOR)** Added `addgroup`/`adduser` and `USER appuser` — container no longer runs as root.
 - **#19 (MAJOR)** Restructured as a multi-stage build — build toolchain (`jdk`, `gradlew`) stays in the build stage; only the jar ships in the production image.
+- **#2(BLOCKER)** UserController.java:19-20: Replaced string-concatenated SQL with parameterized query (`?` placeholder) to prevent SQL injection.
