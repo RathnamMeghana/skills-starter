@@ -1,4 +1,5 @@
 # Gauntlet Report — The Vault Breakers
+# Gauntlet Report — The Vault Breakers
 
 **Defects caught: 24**
 **8 BLOCKER, 15 MAJOR, 1 MINOR, 0 NIT**
@@ -50,6 +51,7 @@
 
 | # | Line | Defect | Caught by | Severity | Fixed? |
 |---|------|--------|-----------|----------|--------|
+| 24 | — | Secrets file present in the repository | steering:security | BLOCKER | no |
 | 24 | — | Secrets file present in the repository | steering:security | BLOCKER | no |
 
 ## Fixes landed
